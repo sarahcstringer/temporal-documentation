@@ -61,6 +61,12 @@ function SearchResultItem({ hit }: { hit: any }) {
     const fullUrl = hit.url || hit.objectID;
     try {
       const url = new URL(fullUrl, window.location.origin);
+      // If the URL has a different hostname, navigate externally
+      if (url.hostname !== window.location.hostname) {
+        window.location.href = fullUrl;
+        return;
+      }
+      // Internal URL - use router navigation
       history.push(url.pathname + url.hash);
     } catch {
       history.push(fullUrl);

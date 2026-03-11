@@ -37,9 +37,16 @@ export function Hit({ hit, isSelected, onNavigate, isAnchor, isLastAnchor, paren
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault();
     const fullUrl = hit.url || hit.objectID;
-    // Extract pathname from full URL to avoid appending the whole URL
+    // Check if this is an external URL (different hostname)
     try {
       const url = new URL(fullUrl, window.location.origin);
+      // If the URL has a different hostname, navigate externally
+      if (url.hostname !== window.location.hostname) {
+        window.location.href = fullUrl;
+        onNavigate();
+        return;
+      }
+      // Internal URL - use router navigation
       history.push(url.pathname + url.hash);
     } catch {
       history.push(fullUrl);
